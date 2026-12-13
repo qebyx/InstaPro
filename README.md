@@ -14,11 +14,18 @@ art and animation here is original.
 
 ## Download
 
-**[Download Cascade Launcher 1.0 (APK, 16 MB)](https://github.com/qebyx/InstaPro/raw/freebuff/b3ce40bc12dece866444bb1b/download/CascadeLauncher-1.0-debug.apk)**
+**[Download Cascade Launcher 1.0.1 (APK, 11 MB)](https://github.com/qebyx/InstaPro/raw/freebuff/b3ce40bc12dece866444bb1b/download/CascadeLauncher-1.0.1.apk)**
 
-The file lives in this repo: [`download/CascadeLauncher-1.0-debug.apk`](download/CascadeLauncher-1.0-debug.apk).
+The file lives in this repo: [`download/CascadeLauncher-1.0.1.apk`](download/CascadeLauncher-1.0.1.apk).
 After the branch is merged into `main`, the same link is
-`https://github.com/qebyx/InstaPro/raw/main/download/CascadeLauncher-1.0-debug.apk`.
+`https://github.com/qebyx/InstaPro/raw/main/download/CascadeLauncher-1.0.1.apk`.
+
+This is a **release build**, signed with a private key (APK Signature Scheme v2 and v3),
+not the Android debug key. That is what Google Play Protect expects from a real app.
+
+- Package: `app.cascade.launcher`
+- Version: `1.0.1` (version code 2)
+- SHA-256: `cd6b18484929741fa0f9f6c4a49fa265887132bdf7eeefd3bc4924f6cea9a035`
 
 ### Install it
 
@@ -28,8 +35,24 @@ After the branch is merged into `main`, the same link is
 3. Open **Cascade Launcher** once.
 4. Set it as the home app: Settings > Apps > Default apps > Home app > Cascade.
 
-This is a debug build, signed with the standard debug key. Android Play Protect may
-show a warning for apps that do not come from the Play Store.
+### If Play Protect blocks the install
+
+Play Protect shows a warning for every app that does not come from the Play Store. The
+app is not malware, so you can let it through:
+
+1. In the Play Protect box, tap **More details**, then **Install anyway**
+   (some phones say **Install without scanning**).
+2. If the box has no such button, turn the scan off for a moment:
+   Play Store > profile icon > Play Protect > settings icon > turn off
+   **Scan apps with Play Protect**. Install the APK, then turn the scan back on.
+3. Remove the old copy first if you installed the 1.0 debug APK. The signature is
+   different, so Android refuses to update over it.
+
+You can also install it from a computer, which skips the Play Protect scan:
+
+```bash
+adb install CascadeLauncher-1.0.1.apk
+```
 
 ## Screenshots
 
@@ -110,13 +133,16 @@ Requirements: JDK 17 and the Android SDK (API 34, build-tools 34.0.0).
 
 ```bash
 echo "sdk.dir=/path/to/Android/sdk" > local.properties
-./gradlew assembleDebug
+./gradlew assembleRelease
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+The APK is written to `app/build/outputs/apk/release/app-release.apk`. It is signed with
+the key in `keystore/cascade-release.jks`; the passwords are in `keystore.properties`.
+That key is public on purpose, so anyone can rebuild the same APK. Do not use it for a
+Play Store upload.
 
 ```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
 The Robolectric render test draws the screens and writes them to
@@ -149,7 +175,8 @@ app/src/main/java/app/cascade/launcher/
 │                              JetBrains Mono
 └── util/                      permissions, screen lock, weather, calendar
 docs/                          banner and screenshots
-download/                      the installable APK
+download/                      the signed installable APK
+keystore/                      release signing key (public, for sideload builds)
 ```
 
 ## Credits
